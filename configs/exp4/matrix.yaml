@@ -1,0 +1,75 @@
+# Experiment 4: Evolution Trigger Schedules (dir_c) + Cross-Task & Physics-Shift Transfer (dir_d)
+# Total: 30 runs (dir_c: 10, dir_d: 20; all H=768, 5 seeds)
+exp_name: exp4
+base_config: configs/exp1/base_ppo.yaml
+seeds: [0, 1, 2, 3, 4]
+
+runs:
+  # ----- Direction C: Evolution Trigger Schedules (10 runs; compares vs Exp 2 rgcr_fixed_20 periodic) -----
+  - label: exp4c_perf_triggered
+    group: dir_c
+    env_id: HalfCheetah-v5
+    hidden_dim: 768
+    topology: random_sparse
+    density: 0.2
+    evolution:
+      method: rgcr
+      schedule: perf_triggered
+      density_mode: fixed
+      init_density: 0.2
+      final_density: 0.2
+      perf_patience: 2
+      min_cooldown_updates: 15
+
+  - label: exp4c_age_protected
+    group: dir_c
+    env_id: HalfCheetah-v5
+    hidden_dim: 768
+    topology: random_sparse
+    density: 0.2
+    evolution:
+      method: rgcr
+      schedule: age_protected
+      density_mode: fixed
+      init_density: 0.2
+      final_density: 0.2
+      min_age_updates: 40
+
+  # ----- Direction D: Cross-Task & Physics-Shift Topology Transfer (20 runs) -----
+  # Cross-task (17, 6) -> (17, 6): HalfCheetah RGCR-learned mask frozen on Walker2d (compares vs Exp 1 Walker2d baselines)
+  - label: exp4d_walker_transfer
+    group: dir_d
+    env_id: Walker2d-v5
+    hidden_dim: 768
+    topology: random_sparse
+    density: 0.2
+    init_mask_from: "exp2/HalfCheetah-v5__rgcr_fixed_20__s{seed}/topology_snapshot.npz"
+
+  # Physics shift: HalfCheetah 1.5x Gravity
+  - label: exp4d_g15_dense
+    group: dir_d
+    env_id: HalfCheetah-v5
+    hidden_dim: 768
+    topology: dense
+    density: 1.0
+    physics:
+      gravity_scale: 1.5
+
+  - label: exp4d_g15_random_20
+    group: dir_d
+    env_id: HalfCheetah-v5
+    hidden_dim: 768
+    topology: random_sparse
+    density: 0.2
+    physics:
+      gravity_scale: 1.5
+
+  - label: exp4d_g15_transfer
+    group: dir_d
+    env_id: HalfCheetah-v5
+    hidden_dim: 768
+    topology: random_sparse
+    density: 0.2
+    physics:
+      gravity_scale: 1.5
+    init_mask_from: "exp2/HalfCheetah-v5__rgcr_fixed_20__s{seed}/topology_snapshot.npz"

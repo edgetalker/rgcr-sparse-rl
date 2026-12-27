@@ -1,0 +1,103 @@
+# Experiment 2: Original RGCR Dynamic Topology vs Dynamic Baselines (40 runs total, all H=768, 5 seeds)
+exp_name: exp2
+base_config: configs/exp1/base_ppo.yaml
+seeds: [0, 1, 2, 3, 4]
+
+runs:
+  # ----- HalfCheetah-v5 (25 runs) -----
+  - label: random_rewire_20
+    env_id: HalfCheetah-v5
+    hidden_dim: 768
+    topology: random_sparse
+    density: 0.2
+    evolution:
+      method: random_rewire
+      schedule: periodic
+      density_mode: fixed
+      init_density: 0.2
+      final_density: 0.2
+
+  - label: mag_rewire_20
+    env_id: HalfCheetah-v5
+    hidden_dim: 768
+    topology: random_sparse
+    density: 0.2
+    evolution:
+      method: mag_rewire
+      schedule: periodic
+      density_mode: fixed
+      init_density: 0.2
+      final_density: 0.2
+
+  - label: rgcr_fixed_20
+    env_id: HalfCheetah-v5
+    hidden_dim: 768
+    topology: random_sparse
+    density: 0.2
+    evolution:
+      method: rgcr
+      schedule: periodic
+      density_mode: fixed
+      init_density: 0.2
+      final_density: 0.2
+
+  - label: rgcr_gradual_100to20
+    env_id: HalfCheetah-v5
+    hidden_dim: 768
+    topology: dense
+    density: 1.0
+    evolution:
+      method: rgcr
+      schedule: periodic
+      density_mode: gradual
+      init_density: 1.0
+      final_density: 0.2
+
+  - label: rgcr_fixed_05
+    env_id: HalfCheetah-v5
+    hidden_dim: 768
+    topology: random_sparse
+    density: 0.05
+    evolution:
+      method: rgcr
+      schedule: periodic
+      density_mode: fixed
+      init_density: 0.05
+      final_density: 0.05
+
+  # ----- Hopper-v5 (15 runs — targets late-training collapse observed in Exp 1) -----
+  - label: random_rewire_20
+    env_id: Hopper-v5
+    hidden_dim: 768
+    topology: random_sparse
+    density: 0.2
+    evolution:
+      method: random_rewire
+      schedule: periodic
+      density_mode: fixed
+      init_density: 0.2
+      final_density: 0.2
+
+  - label: mag_rewire_20
+    env_id: Hopper-v5
+    hidden_dim: 768
+    topology: random_sparse
+    density: 0.2
+    evolution:
+      method: mag_rewire
+      schedule: periodic
+      density_mode: fixed
+      init_density: 0.2
+      final_density: 0.2
+
+  - label: rgcr_fixed_20
+    env_id: Hopper-v5
+    hidden_dim: 768
+    topology: random_sparse
+    density: 0.2
+    evolution:
+      method: rgcr
+      schedule: periodic
+      density_mode: fixed
+      init_density: 0.2
+      final_density: 0.2

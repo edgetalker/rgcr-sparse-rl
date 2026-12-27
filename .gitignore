@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# OS & IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Large binary artifacts & tracking caches
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.mp4
+*.avi
+wandb/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Raw run logs & .npz snapshots (excluded from git)
+data/raw/*
+!data/raw/.gitkeep
+
+# Note: Keep configs/, data/processed/, and lightweight experiment CSV/JSON logs tracked for reproducibility.

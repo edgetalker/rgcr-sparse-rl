@@ -1,0 +1,59 @@
+# Experiment 1 structured sweep matrix (120 unique runs across 3 phases)
+# Phases can be run individually via: python scripts/run_exp1.py --phase <name>
+
+base_config: configs/exp1/base_ppo.yaml
+seeds: [0, 1, 2, 3, 4]
+
+phases:
+  # Phase 1 (done): Parameter scaling from ~1.8K to ~1.20M on HalfCheetah-v5 (60 runs)
+  scale_sweep:
+    description: "1K-1.2M parameter scaling across dense, random_sparse, and modular topologies"
+    envs:
+      - HalfCheetah-v5
+    hidden_dims: [24, 96, 320, 768]
+    configs:
+      - topology: dense
+        density: 1.0
+      - topology: random_sparse
+        density: 0.2
+      - topology: modular
+        density: 0.2
+
+  # Phase 2: Core >=1M parameter topology & density comparison across 3 MuJoCo envs
+  # Total: 65 runs (HalfCheetah: 35 [15 overlap w/ Phase 1]; Hopper: 15; Walker2d: 15 -> 50 net new)
+  topology_1m:
+    description: "H=768 (~1.2M params/net) comparison of dense, random_sparse, and modular topologies across 3 envs (full density curve on HalfCheetah)"
+    runs:
+      # HalfCheetah-v5: full 4-density curve (1.0, 0.2, 0.1, 0.05) for random_sparse & modular
+      - { env_id: HalfCheetah-v5, hidden_dim: 768, topology: dense,         density: 1.0 }
+      - { env_id: HalfCheetah-v5, hidden_dim: 768, topology: random_sparse, density: 0.2 }
+      - { env_id: HalfCheetah-v5, hidden_dim: 768, topology: random_sparse, density: 0.1 }
+      - { env_id: HalfCheetah-v5, hidden_dim: 768, topology: random_sparse, density: 0.05 }
+      - { env_id: HalfCheetah-v5, hidden_dim: 768, topology: modular,       density: 0.2 }
+      - { env_id: HalfCheetah-v5, hidden_dim: 768, topology: modular,       density: 0.1 }
+      - { env_id: HalfCheetah-v5, hidden_dim: 768, topology: modular,       density: 0.05 }
+      # Hopper-v5: core 3 topologies at >=1M
+      - { env_id: Hopper-v5, hidden_dim: 768, topology: dense,         density: 1.0 }
+      - { env_id: Hopper-v5, hidden_dim: 768, topology: random_sparse, density: 0.2 }
+      - { env_id: Hopper-v5, hidden_dim: 768, topology: modular,       density: 0.2 }
+      # Walker2d-v5: core 3 topologies at >=1M (also serves as Exp 4D transfer baseline)
+      - { env_id: Walker2d-v5, hidden_dim: 768, topology: dense,         density: 1.0 }
+      - { env_id: Walker2d-v5, hidden_dim: 768, topology: random_sparse, density: 0.2 }
+      - { env_id: Walker2d-v5, hidden_dim: 768, topology: modular,       density: 0.2 }
+
+  # Phase 3: Strict Iso-parameter comparison (~213K-216K effective weights) on HalfCheetah-v5
+  # Total: 15 runs (5 overlap w/ Phase 1 -> 10 net new)
+  iso_param:
+    description: "Controlled active-parameter comparison (wide-sparse vs narrow-dense) eliminating network size confounding"
+    envs:
+      - HalfCheetah-v5
+    runs:
+      - hidden_dim: 320
+        topology: dense
+        density: 1.0
+      - hidden_dim: 768
+        topology: random_sparse
+        density: 0.18
+      - hidden_dim: 768
+        topology: modular
+        density: 0.18

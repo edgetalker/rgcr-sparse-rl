@@ -1,0 +1,63 @@
+# Base PPO and experiment configuration for Experiment 1 (Static Topology Benchmark)
+exp_name: exp1
+
+# Environment
+env_id: HalfCheetah-v5
+num_envs: 16
+use_async_env: false
+physics:
+  gravity_scale: 1.0
+  friction_scale: 1.0
+  mass_scale: 1.0
+
+# Network & Topology
+hidden_dim: 768
+num_hidden_layers: 3
+activation: tanh
+topology: dense
+density: 1.0
+allocation: keep_io_dense
+topology_scope: both
+topology_kwargs:
+  p_rewire: 0.15
+  num_modules: 8
+  inter_module_ratio: 0.15
+
+# PPO hyperparameters
+total_timesteps: 1000000
+num_steps: 128
+learning_rate: 0.0003
+anneal_lr: true
+gamma: 0.99
+gae_lambda: 0.95
+num_minibatches: 8
+update_epochs: 10
+norm_adv: true
+clip_coef: 0.2
+clip_vloss: true
+ent_coef: 0.0
+vf_coef: 0.5
+max_grad_norm: 0.5
+adam_eps: 1.0e-5
+
+# Diagnostics & Evaluation
+eval_interval: 50000
+eval_episodes: 10
+dormant_tau: 0.05
+log_interval_updates: 1
+save_checkpoints: false
+
+# Sample-efficiency target return thresholds (steps_to_threshold)
+score_thresholds:
+  Hopper-v5: 2000.0
+  Hopper-v4: 2000.0
+  HalfCheetah-v5: 2500.0
+  HalfCheetah-v4: 2500.0
+  Walker2d-v5: 2500.0
+  Walker2d-v4: 2500.0
+
+# Execution
+device: auto
+seed: 0
+seeds: [0, 1, 2, 3, 4]
+output_dir: data/raw/exp1

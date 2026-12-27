@@ -1,0 +1,62 @@
+# Experiment 3: Targeted RGCR Ablations on HalfCheetah-v5 (20 runs total, all H=768, 5 seeds)
+# Compares directly against Exp 2 refs: rgcr_fixed_20 and rgcr_gradual_100to20
+exp_name: exp3
+base_config: configs/exp1/base_ppo.yaml
+seeds: [0, 1, 2, 3, 4]
+
+runs:
+  # 1. Remove regrowth (prune-only gradual 1.0 -> 0.2)
+  - label: rgcr_gradual_no_rewire
+    env_id: HalfCheetah-v5
+    hidden_dim: 768
+    topology: dense
+    density: 1.0
+    evolution:
+      method: rgcr
+      schedule: periodic
+      density_mode: gradual
+      init_density: 1.0
+      final_density: 0.2
+      no_rewire: true
+
+  # 2. Remove reward gating (omega_t == 1.0)
+  - label: rgcr_no_reward_gate
+    env_id: HalfCheetah-v5
+    hidden_dim: 768
+    topology: random_sparse
+    density: 0.2
+    evolution:
+      method: rgcr
+      schedule: periodic
+      density_mode: fixed
+      init_density: 0.2
+      final_density: 0.2
+      use_reward_gate: false
+
+  # 3. Remove gradient coherence from pruning score (alpha=1.0 -> pure magnitude pruning + coherence regrow)
+  - label: rgcr_no_coherence_prune
+    env_id: HalfCheetah-v5
+    hidden_dim: 768
+    topology: random_sparse
+    density: 0.2
+    evolution:
+      method: rgcr
+      schedule: periodic
+      density_mode: fixed
+      init_density: 0.2
+      final_density: 0.2
+      alpha: 1.0
+
+  # 4. Actor-only asymmetric evolution (Critic stays static 20% sparse)
+  - label: rgcr_actor_only
+    env_id: HalfCheetah-v5
+    hidden_dim: 768
+    topology: random_sparse
+    density: 0.2
+    evolution:
+      method: rgcr
+      schedule: periodic
+      density_mode: fixed
+      init_density: 0.2
+      final_density: 0.2
+      evolve_scope: actor_only

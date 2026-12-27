@@ -1,0 +1,9 @@
+# Core dependencies for RL dynamic neural network topology optimization
+torch>=2.1.0
+gymnasium[mujoco]>=1.0.0
+mujoco>=3.0.0
+numpy>=1.24.0
+scipy>=1.11.0
+pandas>=2.0.0
+matplotlib>=3.8.0
+pyyaml>=6.0.0
